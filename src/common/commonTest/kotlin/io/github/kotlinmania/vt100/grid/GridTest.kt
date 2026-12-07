@@ -6,7 +6,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 // The upstream vt100 crate ships no tests/ directory in its crates.io
 // package (Cargo.toml line `autotests = false`, no `[[test]]` blocks).
