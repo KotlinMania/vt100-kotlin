@@ -39,10 +39,14 @@ internal class WrappedScreen<CB : Callbacks>(
     }
 
     internal fun print(c: Char) {
-        if (c == '\uFFFD' || c in '\u0080'..'\u009F') {
-            callbacks.unhandledChar(screen, c)
+        print(c.code)
+    }
+
+    internal fun print(codePoint: Int) {
+        if (codePoint == 0xFFFD || codePoint in 0x80..0x9F) {
+            callbacks.unhandledChar(screen, codePoint.toChar())
         } else {
-            screen.text(c)
+            screen.text(codePoint)
         }
     }
 

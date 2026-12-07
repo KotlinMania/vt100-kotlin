@@ -631,12 +631,16 @@ public class Screen internal constructor(
     }
 
     internal fun text(c: Char) {
+        text(c.code)
+    }
+
+    internal fun text(codePoint: Int) {
         val pos = grid().pos()
         val size = grid().size()
         val currentAttrs = attrs.copy()
 
-        val charWidth = c.code.unicodeWidth()
-        if (charWidth == null && c.code < 256) {
+        val charWidth = codePoint.unicodeWidth()
+        if (charWidth == null && codePoint < 256) {
             return
         }
         val width = charWidth ?: 1
@@ -657,7 +661,7 @@ public class Screen internal constructor(
                 if (prevCell != null && prevCell.isWideContinuation()) {
                     prevCell = gridMut().drawingCell(Pos(row = currentPos.row, col = currentPos.col - 2))
                 }
-                prevCell?.append(c.code)
+                prevCell?.append(codePoint)
             } else if (currentPos.row > 0) {
                 val prevRow = grid().drawingRow(currentPos.row - 1)
                 if (prevRow != null && prevRow.wrapped()) {
@@ -665,7 +669,7 @@ public class Screen internal constructor(
                     if (prevCell != null && prevCell.isWideContinuation()) {
                         prevCell = gridMut().drawingCell(Pos(row = currentPos.row - 1, col = size.cols - 2))
                     }
-                    prevCell?.append(c.code)
+                    prevCell?.append(codePoint)
                 }
             }
         } else {
@@ -682,7 +686,7 @@ public class Screen internal constructor(
             }
 
             val cell = gridMut().drawingCell(currentPos)
-            cell?.set(c.code, currentAttrs)
+            cell?.set(codePoint, currentAttrs)
             gridMut().colInc(1)
             if (width > 1) {
                 val nextPos = grid().pos()

@@ -2,14 +2,14 @@
 package io.github.kotlinmania.vt100
 
 /** Represents a foreground or background color for cells. */
-public sealed interface Color {
+public sealed class Color {
     /** The default terminal color. */
-    public data object Default : Color
+    public data object Default : Color()
 
     /** An indexed terminal color. */
     public data class Idx(
         public val value: Int,
-    ) : Color {
+    ) : Color() {
         init {
             require(value in 0..255) { "Indexed terminal color must fit in one byte: $value" }
         }
@@ -20,7 +20,7 @@ public sealed interface Color {
         public val red: Int,
         public val green: Int,
         public val blue: Int,
-    ) : Color {
+    ) : Color() {
         init {
             require(red in 0..255) { "Red terminal color component must fit in one byte: $red" }
             require(green in 0..255) { "Green terminal color component must fit in one byte: $green" }

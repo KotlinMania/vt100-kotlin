@@ -98,4 +98,96 @@ class ParserTest {
         val parser = Parser.newWithCallbacks(10, 20, 5, DefaultCallbacks)
         assertEquals(Pair(10, 20), parser.screen().size())
     }
+
+    @Test
+    fun parserHandlesSupplementaryUnicodeAndFormattedRoundtrip() {
+        val emoji = "\uD83D\uDE00" // U+1F600 GRINNING FACE
+        val parser = Parser.new(rows = 2, cols = 10, scrollbackLen = 0)
+        parser.process("A${emoji}B")
+
+        val screen = parser.screen()
+        assertEquals("A${emoji}B", screen.contents())
+        val emojiCell = screen.cell(0, 1)
+        assertNotNull(emojiCell)
+        assertEquals(emoji, emojiCell.contents())
+        assertEquals(true, emojiCell.isWide())
+        assertEquals(true, screen.cell(0, 2)?.isWideContinuation())
+        assertEquals("B", screen.cell(0, 3)?.contents())
+
+        val formatted = screen.contentsFormatted()
+        val replay = Parser.new(rows = 2, cols = 10, scrollbackLen = 0)
+        replay.process(formatted)
+        assertEquals("A${emoji}B", replay.screen().contents())
+    }
+
+    @Test
+    fun parserRejectsInvalidUtf8AndRecoversForFollowingAscii() {
+        val unhandled = mutableListOf<Char>()
+        val callbacks =
+            object : Callbacks {
+                override fun unhandledChar(screen: Screen, c: Char) {
+                    unhandled.add(c)
+                }
+            }
+        val parser = Parser.newWithCallbacks(rows = 2, cols = 20, scrollbackLen = 0, callbacks = callbacks)
+        // Overlong 3-byte, UTF-16 surrogate, >U+10FFFF, and truncated 3-byte sequence followed by 'A'
+        val invalid =
+            byteArrayOf(
+                0xE0.toByte(),
+                0x80.toByte(),
+                0xAF.toByte(),
+                0xED.toByte(),
+                0xA0.toByte(),
+                0x80.toByte(),
+                0xF4.toByte(),
+                0x90.toByte(),
+                0x80.toByte(),
+                0x80.toByte(),
+                0xE2.toByte(),
+                0x82.toByte(),
+                'A'.code.toByte(),
+            )
+        parser.process(invalid)
+
+        assertEquals("A", parser.screen().contents())
+        assertEquals(true, unhandled.isNotEmpty())
+        assertEquals(true, unhandled.all { it == '\uFFFD' })
+    }
+
+    @Test
+    fun parserHandlesSplitBufferOscStringTerminator() {
+        val titles = mutableListOf<String>()
+        val callbacks =
+            object : Callbacks {
+                override fun setWindowTitle(screen: Screen, title: ByteArray) {
+                    titles.add(title.decodeToString())
+                }
+            }
+        val parser = Parser.newWithCallbacks(rows = 2, cols = 10, scrollbackLen = 0, callbacks = callbacks)
+        parser.process("\u001B]2;split-title\u001B")
+        parser.process("\\ok")
+
+        assertEquals(listOf("split-title"), titles)
+        assertEquals("ok", parser.screen().contents())
+    }
+
+    @Test
+    fun parserSaturatesHugeCsiParameters() {
+        var capturedParam = -1
+        val callbacks =
+            object : Callbacks {
+                override fun unhandledCsi(
+                    screen: Screen,
+                    intermediate1: Byte?,
+                    intermediate2: Byte?,
+                    params: List<IntArray>,
+                    c: Char,
+                ) {
+                    capturedParam = params.firstOrNull()?.firstOrNull() ?: -1
+                }
+            }
+        val parser = Parser.newWithCallbacks(rows = 2, cols = 10, scrollbackLen = 0, callbacks = callbacks)
+        parser.process("\u001B[999999999999999999999z")
+        assertEquals(65535, capturedParam)
+    }
 }

@@ -125,4 +125,17 @@ class ScreenTest {
         kotlin.test.assertNull(u16ToU8(256))
         kotlin.test.assertNull(u16ToU8(-1))
     }
+
+    @Test
+    fun screenCopyEqualsOriginalAndDivergesOnEdit() {
+        val parser = Parser.new(rows = 4, cols = 10, scrollbackLen = 5)
+        parser.process("hello\r\nworld")
+        val original = parser.screen()
+        val cloned = original.copy()
+        assertEquals(original, cloned)
+        assertEquals(original.hashCode(), cloned.hashCode())
+
+        parser.process("!")
+        assertFalse(original == cloned)
+    }
 }

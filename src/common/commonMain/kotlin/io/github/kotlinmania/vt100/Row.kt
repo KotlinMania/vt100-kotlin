@@ -422,6 +422,18 @@ internal class Row private constructor(
             wrapped = wrapped,
         )
 
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is Row) return false
+        return cells == other.cells && wrapped == other.wrapped
+    }
+
+    override fun hashCode(): Int {
+        var result = cells.hashCode()
+        result = 31 * result + wrapped.hashCode()
+        return result
+    }
+
     override fun toString(): String =
         "Row(cells=$cells, wrapped=$wrapped)"
 

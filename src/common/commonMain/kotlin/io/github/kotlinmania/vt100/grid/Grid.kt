@@ -692,6 +692,37 @@ internal class Grid private constructor(
         return out
     }
 
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is Grid) return false
+        return size == other.size &&
+            scrollbackLen == other.scrollbackLen &&
+            pos == other.pos &&
+            savedPos == other.savedPos &&
+            rows == other.rows &&
+            scrollTop == other.scrollTop &&
+            scrollBottom == other.scrollBottom &&
+            originMode == other.originMode &&
+            savedOriginMode == other.savedOriginMode &&
+            scrollback == other.scrollback &&
+            scrollbackOffset == other.scrollbackOffset
+    }
+
+    override fun hashCode(): Int {
+        var result = size.hashCode()
+        result = 31 * result + scrollbackLen
+        result = 31 * result + pos.hashCode()
+        result = 31 * result + savedPos.hashCode()
+        result = 31 * result + rows.hashCode()
+        result = 31 * result + scrollTop
+        result = 31 * result + scrollBottom
+        result = 31 * result + originMode.hashCode()
+        result = 31 * result + savedOriginMode.hashCode()
+        result = 31 * result + scrollback.hashCode()
+        result = 31 * result + scrollbackOffset
+        return result
+    }
+
     internal companion object {
         internal fun new(size: Size, scrollbackLen: Int): Grid = Grid(size, scrollbackLen)
     }
@@ -714,17 +745,5 @@ private fun saturatingSub(a: Int, b: Int): Int {
 }
 
 private fun MutableList<Byte>.appendBytes(s: String) {
-    for (ch in s) {
-        val code = ch.code
-        if (code < 0x80) {
-            add(code.toByte())
-        } else if (code < 0x800) {
-            add((0xC0 or (code shr 6)).toByte())
-            add((0x80 or (code and 0x3F)).toByte())
-        } else {
-            add((0xE0 or (code shr 12)).toByte())
-            add((0x80 or ((code shr 6) and 0x3F)).toByte())
-            add((0x80 or (code and 0x3F)).toByte())
-        }
-    }
+    addAll(s.encodeToByteArray().asList())
 }

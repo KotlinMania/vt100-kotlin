@@ -25,27 +25,22 @@ struct Vt100ExportTests {
         #expect(firstCell?.italic() == false)
         #expect(firstCell?.fgcolor() != nil)
         #expect(firstCell?.bgcolor() != nil)
-        switch firstCell?.fgcolor().sealedType() {
-        case let .idx(idx):
-            #expect(idx.value.value == 1)
-        default:
+        if let idx = firstCell?.fgcolor() as? Color.Idx {
+            #expect(idx.value == 1)
+        } else {
             Issue.record("Expected Color.Idx(1) for red foreground")
         }
-        switch firstCell?.bgcolor().sealedType() {
-        case .default:
-            break
-        default:
-            Issue.record("Expected Color.Default for default background")
-        }
+        #expect(firstCell?.bgcolor() is Color.Default)
 
-        let rgb = Vt100._ExportedKotlinPackages_io_github_kotlinmania_vt100_Color_Rgb(red: 12, green: 34, blue: 56)
+        let rgb = Color.Rgb(red: 12, green: 34, blue: 56)
         #expect(rgb.red == 12)
         #expect(rgb.green == 34)
         #expect(rgb.blue == 56)
-        if case let .rgb(wrapped) = rgb.sealedType() {
-            #expect(wrapped.value.green == 34)
+        let asColor: Color = rgb
+        if let downcast = asColor as? Color.Rgb {
+            #expect(downcast.green == 34)
         } else {
-            Issue.record("Expected Color.Rgb sealed case")
+            Issue.record("Expected Color.Rgb sealed class case")
         }
     }
 

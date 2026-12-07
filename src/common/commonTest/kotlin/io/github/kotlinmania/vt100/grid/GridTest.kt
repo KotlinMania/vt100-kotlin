@@ -120,11 +120,13 @@ class GridTest {
     @Test
     fun rowIncScrollReturnsZeroOutsideScrollRegion() {
         val g = grid(rows = 4, cols = 4)
-        // Cursor at row 0, no scroll region active — incrementing past
-        // bottom should clamp but not scroll.
+        // Set scroll region to rows 1..2 and place cursor at row 0 (outside region):
+        // incrementing past bottom should clamp without scrolling.
+        g.setScrollRegion(top = 1, bottom = 2)
         g.setPos(Pos(row = 0, col = 0))
         val scrolled = g.rowIncScroll(99)
-        assertTrue(scrolled == 0 || g.pos().row == 3)
+        assertEquals(0, scrolled)
+        assertEquals(3, g.pos().row)
     }
 
     @Test
