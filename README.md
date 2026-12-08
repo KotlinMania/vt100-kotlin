@@ -20,7 +20,7 @@ This is an **in-progress port**. The goal is feature parity with the upstream Ru
 
 ```kotlin
 dependencies {
-    implementation("io.github.kotlinmania:vt100-kotlin:0.1.2")
+    implementation("io.github.kotlinmania:vt100-kotlin:0.1.3")
 }
 ```
 
