@@ -1,7 +1,8 @@
 // port-lint: source screen.rs
 package io.github.kotlinmania.vt100
 
-import io.github.kotlinmania.unicodewidth.unicodeWidth
+import io.github.kotlinmania.rustlang.core.char.RustChar
+import io.github.kotlinmania.unicodewidth.width
 import io.github.kotlinmania.vt100.grid.Grid
 import io.github.kotlinmania.vt100.grid.Pos
 import io.github.kotlinmania.vt100.grid.Size
@@ -639,7 +640,7 @@ public class Screen internal constructor(
         val size = grid().size()
         val currentAttrs = attrs.copy()
 
-        val charWidth = codePoint.unicodeWidth()
+        val charWidth = RustChar.fromU32(codePoint.toUInt())?.width()
         if (charWidth == null && codePoint < 256) {
             return
         }
