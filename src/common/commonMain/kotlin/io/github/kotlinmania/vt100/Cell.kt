@@ -1,7 +1,8 @@
 // port-lint: source cell.rs
 package io.github.kotlinmania.vt100
 
-import io.github.kotlinmania.unicodewidth.unicodeWidth
+import io.github.kotlinmania.rustlang.core.char.RustChar
+import io.github.kotlinmania.unicodewidth.width
 
 // chosen to make the size of the cell struct 32 bytes
 private const val CONTENT_BYTES: Int = 22
@@ -32,7 +33,7 @@ public class Cell internal constructor() {
         // strings in this context should always be an arbitrary character
         // followed by zero or more zero-width characters, so we should only
         // have to look at the first character
-        setWide((c.unicodeWidth() ?: 1) > 1)
+        setWide((RustChar.fromU32(c.toUInt())?.width() ?: 1) > 1)
         attrs = a
     }
 
